@@ -23,6 +23,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @ride-master/shared build
+      - run: pnpm --filter api exec prisma generate
       - run: pnpm lint
       - run: pnpm typecheck
 
@@ -70,7 +71,7 @@ jobs:
       - run: pnpm --filter @ride-master/shared build
       - run: pnpm --filter api exec prisma generate
       - name: Create test database
-        run: mysql -h 127.0.0.1 -u ridemaster -psecret -e 'CREATE DATABASE IF NOT EXISTS ride_master_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;'
+        run: mysql -h 127.0.0.1 -u root -prootsecret -e "CREATE DATABASE IF NOT EXISTS ride_master_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci; GRANT ALL PRIVILEGES ON ride_master_test.* TO 'ridemaster'@'%'; FLUSH PRIVILEGES;"
       - run: pnpm --filter api db:migrate:test
       - run: pnpm --filter api test
       - run: pnpm --filter api test:e2e
